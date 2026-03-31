@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35527.113 d17.12
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Proyecto_Pasteleria", "Proyecto_Pasteleria\Proyecto_Pasteleria.csproj", "{AB5F1948-C78F-4304-8021-885CE0E3090F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Proyecto_Pasteleria_MVC", "Proyecto_Pasteleria_MVC\Proyecto_Pasteleria_MVC.csproj", "{D5F279D7-D023-4ACC-A8C3-857FCC14BFF0}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{AB5F1948-C78F-4304-8021-885CE0E3090F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AB5F1948-C78F-4304-8021-885CE0E3090F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AB5F1948-C78F-4304-8021-885CE0E3090F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AB5F1948-C78F-4304-8021-885CE0E3090F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D5F279D7-D023-4ACC-A8C3-857FCC14BFF0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D5F279D7-D023-4ACC-A8C3-857FCC14BFF0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D5F279D7-D023-4ACC-A8C3-857FCC14BFF0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D5F279D7-D023-4ACC-A8C3-857FCC14BFF0}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

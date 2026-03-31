@@ -1,0 +1,158 @@
+﻿@model Proyecto_Pasteleria_MVC.Models.Producto
+
+@{
+    ViewData["Title"] = "Nuevo Producto - La Casa del Chantilly";
+    var categorias = ViewBag.Categorias as List<Proyecto_Pasteleria_MVC.Models.Categoria> ?? new List<Proyecto_Pasteleria_MVC.Models.Categoria>();
+}
+
+<style>
+    .title {
+        font-family: 'Lobster', cursive;
+        color: #DC143C;
+        font-size: 2.5rem;
+    }
+
+    .btn-custom {
+        background: linear-gradient(135deg, #FFD700, #DC143C);
+        border: none;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+        .btn-custom:hover {
+            background: linear-gradient(135deg, #DC143C, #8B0000);
+            transform: translateY(-2px);
+        }
+
+    .btn-outline-red {
+        border-color: #DC143C;
+        color: #DC143C;
+    }
+
+        .btn-outline-red:hover {
+            background-color: #DC143C;
+            color: white;
+        }
+
+    .card-custom {
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        border: none;
+    }
+
+    .image-preview-container {
+        height: 200px;
+        width: 200px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        background-color: #f8f9fa;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+    }
+
+    .image-preview {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+</style>
+
+<div class="container py-5">
+    <h1 class="title text-center mb-4">La Casa del Chantilly</h1>
+    <h2 class="text-center mb-5">Nuevo Producto</h2>
+
+    <div class="card card-custom p-4">
+        <div class="card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <form asp-action="Crear" method="post">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="nombre" class="form-label">Nombre del Producto</label>
+                            <input asp-for="nombre" class="form-control" />
+                            <span asp-validation-for="nombre" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="precio" class="form-label">Precio</label>
+                            <input asp-for="precio" class="form-control" type="number" step="0.01" />
+                            <span asp-validation-for="precio" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="stock" class="form-label">Stock</label>
+                            <input asp-for="stock" class="form-control" type="number" />
+                            <span asp-validation-for="stock" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="descripcion" class="form-label">Descripción</label>
+                            <textarea asp-for="descripcion" class="form-control" rows="4"></textarea>
+                            <span asp-validation-for="descripcion" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="idcategoria" class="form-label">Categoría</label>
+                            <select asp-for="idcategoria" class="form-select"
+                                    asp-items="@(new SelectList(categorias, "idcategoria", "nombre"))">
+                                <option value="">-- Selecciona una categoría --</option>
+                            </select>
+                            <span asp-validation-for="idcategoria" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="imagenUrl" class="form-label">URL de Imagen</label>
+                            <input asp-for="imagenUrl" class="form-control" id="imagenUrl" />
+                            <span asp-validation-for="imagenUrl" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3 text-center">
+                            <label class="form-label">Vista Previa</label>
+                            <div class="d-flex justify-content-center">
+                                <div class="image-preview-container">
+                                    <img id="imagePreview" src="" alt="Vista previa de la imagen" class="image-preview" style="display:none;" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a asp-action="Index" class="btn btn-outline-red">
+                        <i class="fas fa-times me-2"></i> Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-custom">
+                        <i class="fas fa-save me-2"></i> Guardar Producto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const imageUrlInput = document.getElementById('imagenUrl');
+            const previewImage = document.getElementById('imagePreview');
+
+            imageUrlInput.addEventListener('input', function () {
+                const url = this.value;
+                if (url) {
+                    previewImage.src = url;
+                    previewImage.style.display = 'block';
+                } else {
+                    previewImage.src = '';
+                    previewImage.style.display = 'none';
+                }
+            });
+
+            // Oculta la vista previa si la URL está vacía al cargar la página
+            if (!imageUrlInput.value) {
+                previewImage.style.display = 'none';
+            }
+        });
+    </script>
+}

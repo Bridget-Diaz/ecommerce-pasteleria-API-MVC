@@ -1,0 +1,16 @@
+# Visual Studio
+.vs/
+
+# Compilados
+bin/
+obj/
+
+# Archivos de usuario
+*.user
+*.suo
+
+# Otros
+*.cache
+*.log
+*.dll
+*.exe

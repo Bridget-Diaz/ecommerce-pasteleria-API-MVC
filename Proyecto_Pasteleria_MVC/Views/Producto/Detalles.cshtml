@@ -1,0 +1,118 @@
+﻿@model Proyecto_Pasteleria_MVC.Models.Producto
+
+@{
+    ViewData["Title"] = "Detalles del Producto - La Casa del Chantilly";
+    bool esAdministrador = ViewBag.EsAdministrador ?? false;
+}
+
+<style>
+    /* Estilos de la marca */
+    .title {
+        font-family: 'Lobster', cursive;
+        color: #DC143C;
+        font-size: 2.5rem;
+    }
+
+    .btn-custom {
+        background: linear-gradient(135deg, #FFD700, #DC143C);
+        border: none;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+        .btn-custom:hover {
+            background: linear-gradient(135deg, #DC143C, #8B0000);
+            transform: translateY(-2px);
+        }
+
+    .btn-outline-red {
+        border-color: #DC143C;
+        color: #DC143C;
+    }
+
+        .btn-outline-red:hover {
+            background-color: #DC143C;
+            color: white;
+        }
+
+    .product-details {
+        border-left: 5px solid #DC143C;
+        padding-left: 20px;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .product-price {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: #DC143C;
+    }
+</style>
+
+<div class="container py-5">
+    <h1 class="title text-center mb-4">La Casa del Chantilly</h1>
+    <h2 class="text-center mb-5">@Model.nombre</h2>
+
+    <div class="row g-4 align-items-center">
+        <div class="col-md-6 text-center">
+            @if (!string.IsNullOrEmpty(Model.imagenUrl))
+            {
+                <img src="@Model.imagenUrl" class="img-fluid rounded shadow-sm" alt="@Model.nombre" style="max-height: 400px; width: 100%; object-fit: cover;" />
+            }
+            else
+            {
+                <i class="fas fa-image fa-7x text-muted"></i>
+            }
+        </div>
+
+        <div class="col-md-6">
+            <div class="product-details p-4">
+                <p class="lead"><strong>Descripción:</strong> @Model.descripcion</p>
+                <p class="text-muted"><strong>Categoría:</strong> @(Model.categoria?.nombre ?? "Sin categoría")</p>
+                <p class="text-muted"><strong>Stock:</strong> @Model.stock unidades</p>
+                <h4 class="product-price">S/. @Model.precio.ToString("N2")</h4>
+            </div>
+
+            @if (TempData["Mensaje"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                    <i class="fas fa-check-circle me-2"></i> @TempData["Mensaje"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <div class="d-flex align-items-center gap-3 mt-4">
+                <form asp-controller="Carrito" asp-action="Agregar" method="post" class="d-flex align-items-center">
+                    <input type="hidden" name="idproducto" value="@Model.idproducto" />
+                    <div class="input-group">
+                        <input type="number" name="cantidad" class="form-control" value="1" min="1" max="@Model.stock" style="width: 80px;" />
+                        <button type="submit" class="btn btn-custom">
+                            <i class="fas fa-cart-plus me-2"></i> Agregar
+                        </button>
+                    </div>
+                </form>
+
+                <a href="@Url.Action("Index", "Producto")" class="btn btn-outline-red">
+                    <i class="fas fa-arrow-left me-2"></i> Volver al Catálogo
+                </a>
+            </div>
+
+            @if (esAdministrador)
+            {
+                <div class="d-flex gap-2 mt-3">
+                    <a href="@Url.Action("Editar", "Producto", new { id = Model.idproducto })" class="btn btn-outline-warning btn-sm">
+                        <i class="fas fa-edit me-1"></i> Editar
+                    </a>
+                    <a href="@Url.Action("Eliminar", "Producto", new { id = Model.idproducto })" class="btn btn-outline-danger btn-sm">
+                        <i class="fas fa-trash-alt me-1"></i> Eliminar
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,87 @@
+﻿@model List<Proyecto_Pasteleria_MVC.Models.Pedido>
+
+@{
+    ViewData["Title"] = "Historial de Pedidos";
+}
+
+<style>
+    /* Estilos de la marca */
+    .title {
+        font-family: 'Lobster', cursive;
+        color: #DC143C;
+        font-size: 2.5rem;
+    }
+
+    .table-light-custom {
+        background-color: #f8f9fa;
+        color: #343a40;
+        font-weight: bold;
+    }
+
+    .btn-outline-red {
+        border-color: #DC143C;
+        color: #DC143C;
+    }
+
+        .btn-outline-red:hover {
+            background-color: #DC143C;
+            color: white;
+        }
+</style>
+
+<div class="container py-5">
+    <h2 class="title"><i class="fas fa-history me-2"></i> Mis Pedidos</h2>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info mt-3 d-flex align-items-center">
+            <i class="fas fa-info-circle me-2"></i>
+            <div>
+                No tienes pedidos registrados.
+            </div>
+        </div>
+    }
+    else
+    {
+        <table class="table table-bordered mt-3 table-hover">
+            <thead class="table-light-custom text-center">
+                <tr>
+                    <th>ID Pedido</th>
+                    <th>Fecha</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var pedido in Model)
+                {
+                    <tr class="text-center">
+                        <td>@pedido.idpedido</td>
+                        <td>@pedido.fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>S/. @pedido.total.ToString("N2")</td>
+                        <td>
+                            @if (pedido.estado == "Pendiente")
+                            {
+                                <span class="badge bg-warning">@pedido.estado</span>
+                            }
+                            else if (pedido.estado == "Cancelado")
+                            {
+                                <span class="badge bg-danger">@pedido.estado</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">@pedido.estado</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Detalle" asp-route-idpedido="@pedido.idpedido" class="btn btn-sm btn-outline-red">
+                                Ver Detalle
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

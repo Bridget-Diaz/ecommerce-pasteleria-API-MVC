@@ -1,0 +1,388 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - La Casa del Chantilly</title>
+
+    <link rel="icon" href="~/logo.png" type="image/x-icon">
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Lobster&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root {
+            --color-red: #DC143C;
+            --color-yellow: #FFD700;
+            --color-dark-red: #8B0000;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f8f9fa;
+            padding-top: 70px;
+        }
+
+        .navbar {
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-family: 'Lobster', cursive;
+            color: var(--color-red) !important;
+            font-size: 1.8rem;
+        }
+
+        .text-red {
+            color: var(--color-red) !important;
+        }
+
+        .bg-red {
+            background-color: var(--color-red) !important;
+        }
+
+        .btn-custom {
+            background: linear-gradient(135deg, var(--color-yellow), var(--color-red));
+            border: none;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+            .btn-custom:hover {
+                background: linear-gradient(135deg, var(--color-red), var(--color-dark-red));
+                transform: translateY(-2px);
+                color: white;
+            }
+
+        .btn-outline-red {
+            border-color: var(--color-red);
+            color: var(--color-red);
+        }
+
+            .btn-outline-red:hover {
+                background-color: var(--color-red);
+                color: white;
+            }
+
+        .nav-link {
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+            .nav-link:hover {
+                color: var(--color-red) !important;
+            }
+
+            .nav-link::after {
+                content: '';
+                position: absolute;
+                width: 0;
+                height: 2px;
+                bottom: 0;
+                left: 50%;
+                background-color: var(--color-red);
+                transition: all 0.3s ease;
+            }
+
+            .nav-link:hover::after {
+                width: 100%;
+                left: 0;
+            }
+
+        .badge.bg-red {
+            background-color: var(--color-red) !important;
+            font-size: 0.7em;
+            min-width: 18px;
+            height: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 2s infinite;
+        }
+
+        @@keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .footer {
+            background-color: #fce4e4;
+            border-top: 3px solid #FFD700;
+            margin-top: auto;
+        }
+
+        .dropdown-item:hover {
+            background-color: #fce4e4;
+        }
+
+        @@media (max-width: 768px) {
+            .navbar-brand {
+                font-size: 1.5rem;
+            }
+
+            .nav-link {
+                padding: 0.5rem 0;
+            }
+
+            .footer .row {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top border-bottom">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
+                    <i class="fas fa-house-chimney me-2"></i>La Casa del Chantilly
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Producto" asp-action="Index">
+                                <i class="fas fa-store me-1"></i>Catálogo
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Nosotros">
+                                <i class="fas fa-info-circle me-1"></i>Nosotros
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Contacto">
+                                <i class="fas fa-envelope me-1"></i>Contacto
+                            </a>
+                        </li>
+                    </ul>
+
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link position-relative" asp-controller="Carrito" asp-action="Index">
+                                <i class="fas fa-shopping-cart fa-lg"></i>
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-red"
+                                      id="contadorCarrito" style="display: none;">0</span>
+                            </a>
+                        </li>
+
+                        @{
+                            var usuarioJson = Context.Session.GetString("Usuario");
+                            var esAdministrador = false;
+                            if (!string.IsNullOrEmpty(usuarioJson))
+                            {
+                                var usuario = Newtonsoft.Json.JsonConvert.DeserializeObject<Proyecto_Pasteleria_MVC.Models.Usuario>(usuarioJson);
+                                esAdministrador = usuario?.rol == "Administrador";
+                            }
+                        }
+
+                        @if (esAdministrador)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="UsuarioAdmin" asp-action="Index">
+                                    <i class="fas fa-users me-1"></i>Gestión de Usuarios
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Categoria" asp-action="Index">
+                                    <i class="fas fa-tags me-1"></i>Gestión de Categorías
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Pedido" asp-action="Gestion">
+                                    <i class="fas fa-box-open me-1"></i>Gestión de Pedidos
+                                </a>
+                            </li>
+                        }
+
+
+                        @if (string.IsNullOrEmpty(usuarioJson))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Usuario" asp-action="Login">
+                                    <i class="fas fa-user me-1"></i>Iniciar Sesión
+                                </a>
+                            </li>
+                            <li class="nav-item ms-2">
+                                <a class="btn btn-custom btn-sm" asp-controller="Usuario" asp-action="Registro">
+                                    <i class="fas fa-user-plus me-1"></i>Registrarse
+                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            var usuario = Newtonsoft.Json.JsonConvert.DeserializeObject<Proyecto_Pasteleria_MVC.Models.Usuario>(usuarioJson);
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" id="navbarDropdown"
+                                   role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-user-circle me-1"></i>@usuario?.nombre
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Pedido" asp-action="Historial">
+                                            <i class="fas fa-history me-2"></i>Mis Pedidos
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a href="#" class="dropdown-item text-danger" onclick="confirmarLogout(event)">
+                                            <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+                                        </a>
+                                    </li>
+                                </ul>
+
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mt-4">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <footer class="footer mt-5">
+        <div class="container py-4">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h5 class="text-red"><i class="fas fa-house-chimney me-2"></i>La Casa del Chantilly</h5>
+                    <p class="text-muted">Los mejores pasteles y postres para tus momentos especiales.</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h6 class="text-red">Enlaces Rápidos</h6>
+                    <ul class="list-unstyled">
+                        <li><a asp-controller="Producto" asp-action="Index" class="text-decoration-none text-muted">Catálogo</a></li>
+                        <li><a asp-controller="Home" asp-action="Nosotros" class="text-decoration-none text-muted">Sobre Nosotros</a></li>
+                        <li><a asp-controller="Home" asp-action="Contacto" class="text-decoration-none text-muted">Contacto</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h6 class="text-red">Síguenos</h6>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-red fs-5"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-red fs-5"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-red fs-5"><i class="fab fa-tiktok"></i></a>
+                        <a href="#" class="text-red fs-5"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                    <div class="mt-3">
+                        <small class="text-muted">📞 Teléfono: (01) 123-4567</small><br>
+                        <small class="text-muted">📧 Email: info@lacasadelchantilly.com</small>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center">
+                <small class="text-muted">&copy; 2024 La Casa del Chantilly - Todos los derechos reservados</small>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function confirmarLogout(event) {
+            event.preventDefault();
+            Swal.fire({
+                title: '¿Cerrar Sesión?',
+                text: "¿Estás seguro de que quieres cerrar tu sesión?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#DC143C',
+                cancelButtonColor: '#FFD700',
+                confirmButtonText: 'Sí, cerrar sesión',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = '@Url.Action("Logout", "Usuario")';
+                }
+            });
+        }
+
+        // Función para actualizar el contador del carrito
+        async function actualizarContadorCarrito() {
+            try {
+                const response = await fetch('/Carrito/GetCantidadItems');
+                if (response.ok) {
+                    const data = await response.json();
+                    const contador = document.getElementById('contadorCarrito');
+
+                    if (contador) {
+                        contador.textContent = data.cantidad;
+                        contador.style.display = data.cantidad > 0 ? 'inline-block' : 'none';
+                    }
+                }
+            } catch (error) {
+                console.error('Error al actualizar contador:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elimina el código de confirmación de logout duplicado y usa la función `confirmarLogout`
+            actualizarContadorCarrito();
+            setInterval(actualizarContadorCarrito, 30000);
+
+            // Cerrar automáticamente alerts
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                setTimeout(() => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }, 5000);
+            });
+
+            // Smooth scrolling
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

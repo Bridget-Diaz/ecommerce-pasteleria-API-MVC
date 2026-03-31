@@ -1,0 +1,12 @@
+﻿@{
+    ViewData["Title"] = "Acceso Denegado";
+}
+
+<div class="container mt-5">
+    <div class="alert alert-danger text-center">
+        <h2><i class="fas fa-exclamation-triangle"></i> Acceso Denegado</h2>
+        <p>No tienes permisos para acceder a esta sección.</p>
+        <p>Contacta al administrador si necesitas acceso.</p>
+        <a href="@Url.Action("Index", "Producto")" class="btn btn-primary">Volver al Catálogo</a>
+    </div>
+</div>

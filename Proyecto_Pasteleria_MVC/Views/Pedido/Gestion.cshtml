@@ -1,0 +1,191 @@
+﻿@model List<Proyecto_Pasteleria_MVC.Models.Pedido>
+
+@{
+    ViewData["Title"] = "Gestión de Pedidos";
+}
+
+<style>
+    /* Estilos de la marca */
+    .title {
+        font-family: 'Lobster', cursive;
+        color: #DC143C;
+        font-size: 2.5rem;
+    }
+
+    .table-light-custom {
+        background-color: #f8f9fa;
+        color: #343a40;
+        font-weight: bold;
+    }
+
+    .btn-outline-red {
+        border-color: #DC143C;
+        color: #DC143C;
+        transition: all 0.3s ease;
+    }
+
+        .btn-outline-red:hover {
+            background-color: #DC143C;
+            color: white;
+        }
+
+    .btn-actualizar-custom {
+        background-color: #FFD700;
+        color: #8B0000;
+        border: none;
+        transition: all 0.3s ease;
+    }
+
+        .btn-actualizar-custom:hover {
+            background-color: #DC143C;
+            color: white;
+        }
+
+    .btn-eliminar-custom {
+        background-color: #DC143C;
+        color: white;
+        border: none;
+        transition: all 0.3s ease;
+    }
+
+        .btn-eliminar-custom:hover {
+            background-color: #8B0000;
+            transform: translateY(-2px);
+        }
+</style>
+
+<div class="container py-5">
+    <h2 class="title">Gestión de Pedidos</h2>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger d-flex align-items-center" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <div>
+                @TempData["Error"]
+            </div>
+        </div>
+    }
+
+    <table class="table table-bordered table-striped mt-3">
+        <thead class="table-light-custom text-center">
+            <tr>
+                <th>ID</th>
+                <th>Cliente</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Fecha</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var pedido in Model)
+            {
+                <tr data-id="@pedido.idpedido">
+                    <td>@pedido.idpedido</td>
+                    <td>@pedido.facturacion?.nombreCliente</td>
+                    <td>S/. @pedido.total.ToString("N2")</td>
+                    <td>
+                        <select class="form-select form-select-sm estadoPedido" data-id="@pedido.idpedido">
+                            @if (pedido.estado == "Pendiente")
+                            {
+                                <option value="Pendiente" selected>Pendiente</option>
+                            }
+                            else
+                            {
+                                <option value="Pendiente">Pendiente</option>
+                            }
+
+                            @if (pedido.estado == "En preparación")
+                            {
+                                <option value="En preparación" selected>En preparación</option>
+                            }
+                            else
+                            {
+                                <option value="En preparación">En preparación</option>
+                            }
+
+                            @if (pedido.estado == "Enviado")
+                            {
+                                <option value="Enviado" selected>Enviado</option>
+                            }
+                            else
+                            {
+                                <option value="Enviado">Enviado</option>
+                            }
+
+                            @if (pedido.estado == "Entregado")
+                            {
+                                <option value="Entregado" selected>Entregado</option>
+                            }
+                            else
+                            {
+                                <option value="Entregado">Entregado</option>
+                            }
+
+                            @if (pedido.estado == "Cancelado")
+                            {
+                                <option value="Cancelado" selected>Cancelado</option>
+                            }
+                            else
+                            {
+                                <option value="Cancelado">Cancelado</option>
+                            }
+                        </select>
+                    </td>
+                    <td>@pedido.fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        <button class="btn btn-sm btn-actualizar-custom btn-actualizar" style="display:@(pedido.estado=="Cancelado"?"none":"inline-block")" data-id="@pedido.idpedido">Actualizar</button>
+                        <button class="btn btn-sm btn-eliminar-custom btn-eliminar" style="display:@(pedido.estado=="Cancelado"?"inline-block":"none")" data-id="@pedido.idpedido">Eliminar</button>
+                        <a asp-action="Detalle" asp-route-idpedido="@pedido.idpedido" class="btn btn-sm btn-outline-red">
+                            Ver Detalle
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        const apiUrl = "https://localhost:7063/api/PedidoApi"; // tu API
+        let chartTop, chartCancel, chartEstado;
+
+        // Actualizar estado
+        document.querySelectorAll('.btn-actualizar').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const tr = btn.closest('tr');
+                const idpedido = tr.dataset.id;
+                const select = tr.querySelector('.estadoPedido');
+                const nuevoEstado = select.value;
+
+                try {
+                    const res = await fetch(`${apiUrl}/actualizarestado/${idpedido}/${encodeURIComponent(nuevoEstado)}`, { method: 'PUT' });
+                    const data = await res.json();
+                    if(data.success){
+                        alert("Estado actualizado correctamente");
+                        select.value = data.nuevoEstado;
+                        tr.querySelector('.btn-actualizar').style.display = data.nuevoEstado === "Cancelado" ? "none" : "inline-block";
+                        tr.querySelector('.btn-eliminar').style.display = data.nuevoEstado === "Cancelado" ? "inline-block" : "none";
+                    } else alert("Error: " + data.message);
+                } catch(err){ alert("Error de conexión: " + err); }
+            });
+        });
+
+        // Eliminar pedido
+        document.querySelectorAll('.btn-eliminar').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                if(!confirm("¿Seguro quieres eliminar este pedido?")) return;
+                const tr = btn.closest('tr');
+                const idpedido = tr.dataset.id;
+                try {
+                    const res = await fetch(`${apiUrl}/eliminar/${idpedido}`, { method: 'DELETE' });
+                    const data = await res.json();
+                    if(data.success){ alert("Pedido eliminado correctamente"); tr.remove(); }
+                    else alert("Error: " + data.message);
+                } catch(err){ alert("Error de conexión: " + err); }
+            });
+        });
+    </script>
+}

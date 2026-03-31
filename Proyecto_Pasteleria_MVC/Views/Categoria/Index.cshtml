@@ -1,0 +1,607 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestión de Categorías - Capricho Dulce</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+    <style>
+        /* General Styles */
+        :root {
+            --color-pink: #ff69b4;
+            --color-pink-dark: #ff1493;
+            --color-light: #fff0f5;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f8f9fa;
+            padding-top: 70px;
+        }
+
+        .navbar-brand {
+            font-family: 'Pacifico', cursive;
+            color: var(--color-pink) !important;
+            font-size: 1.8rem;
+        }
+
+        /* Reusable Components */
+        .text-pink {
+            color: var(--color-pink) !important;
+        }
+
+        .bg-pink {
+            background-color: var(--color-pink) !important;
+        }
+
+        .btn-pink {
+            background-color: var(--color-pink);
+            border-color: var(--color-pink);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+            .btn-pink:hover {
+                background-color: var(--color-pink-dark);
+                border-color: var(--color-pink-dark);
+                transform: translateY(-2px);
+                color: white;
+            }
+
+        .btn-outline-pink {
+            border-color: var(--color-pink);
+            color: var(--color-pink);
+            transition: all 0.3s ease;
+        }
+
+            .btn-outline-pink:hover {
+                background-color: var(--color-pink);
+                color: white;
+            }
+
+        /* Category-specific Styles */
+        .card-custom {
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card-header-custom {
+            border-radius: 12px 12px 0 0 !important;
+            background: linear-gradient(135deg, var(--color-pink), var(--color-pink-dark));
+            color: white;
+            font-weight: 600;
+        }
+
+        .table-header-pink th {
+            background-color: var(--color-pink);
+            color: white;
+        }
+
+        .action-buttons .btn {
+            margin-right: 5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 0;
+            color: #6c757d;
+        }
+
+            .empty-state i {
+                font-size: 5rem;
+                margin-bottom: 20px;
+                color: #dee2e6;
+            }
+
+        .category-badge {
+            background-color: var(--color-light);
+            color: var(--color-pink);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top border-bottom">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
+                    <i class="fas fa-birthday-cake me-2"></i>Capricho Dulce
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Producto" asp-action="Index">
+                                <i class="fas fa-store me-1"></i>Catálogo
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Nosotros">
+                                <i class="fas fa-info-circle me-1"></i>Nosotros
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Home" asp-action="Contacto">
+                                <i class="fas fa-envelope me-1"></i>Contacto
+                            </a>
+                        </li>
+                    </ul>
+
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link position-relative" asp-controller="Carrito" asp-action="Index">
+                                <i class="fas fa-shopping-cart fa-lg"></i>
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-pink"
+                                      id="contadorCarrito" style="display: none;">0</span>
+                            </a>
+                        </li>
+
+                        @{
+                            var usuarioJson = Context.Session.GetString("Usuario");
+                            var esAdministrador = false;
+                            if (!string.IsNullOrEmpty(usuarioJson))
+                            {
+                                var usuario = Newtonsoft.Json.JsonConvert.DeserializeObject<Proyecto_Pasteleria_MVC.Models.Usuario>(usuarioJson);
+                                esAdministrador = usuario?.rol == "Administrador";
+                            }
+                        }
+
+                        @if (esAdministrador)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="UsuarioAdmin" asp-action="Index">
+                                    <i class="fas fa-users me-1"></i>Gestión de Usuarios
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Producto" asp-action="Index">
+                                    <i class="fas fa-store me-1"></i>Gestión de Productos
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark active" asp-controller="Categoria" asp-action="Index">
+                                    <i class="fas fa-tags me-1"></i>Gestión de Categorías
+                                </a>
+                            </li>
+                        }
+
+                        @if (string.IsNullOrEmpty(usuarioJson))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Usuario" asp-action="Login">
+                                    <i class="fas fa-user me-1"></i>Iniciar Sesión
+                                </a>
+                            </li>
+                            <li class="nav-item ms-2">
+                                <a class="btn btn-pink btn-sm" asp-controller="Usuario" asp-action="Registro">
+                                    <i class="fas fa-user-plus me-1"></i>Registrarse
+                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            var usuario = Newtonsoft.Json.JsonConvert.DeserializeObject<Proyecto_Pasteleria_MVC.Models.Usuario>(usuarioJson);
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" id="navbarDropdown"
+                                   role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-user-circle me-1"></i>@usuario?.nombre
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Pedido" asp-action="Historial">
+                                            <i class="fas fa-history me-2"></i>Mis Pedidos
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a href="@Url.Action("Logout", "Usuario")" class="dropdown-item text-danger"
+                                           onclick="return confirm('¿Estás seguro de cerrar sesión?')">
+                                            <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mt-4">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h1 class="h2 text-pink"><i class="fas fa-tags me-2"></i>Gestión de Categorías</h1>
+                <p class="text-muted">Administra las categorías de productos de tu pastelería</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <button class="btn btn-pink" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                    <i class="fas fa-plus me-1"></i>Nueva Categoría
+                </button>
+            </div>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <div class="card card-custom">
+            <div class="card-header card-header-custom">
+                <i class="fas fa-list me-2"></i>Lista de Categorías
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="categoriesTable">
+                        <thead class="table-header-pink">
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <i class="fas fa-inbox"></i>
+                    <h4>No hay categorías registradas</h4>
+                    <p>Comienza agregando tu primera categoría de productos.</p>
+                    <button class="btn btn-pink mt-2" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                        <i class="fas fa-plus me-1"></i>Agregar Categoría
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-labelledby="addCategoryModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-pink text-white">
+                    <h5 class="modal-title" id="addCategoryModalLabel"><i class="fas fa-plus me-2"></i>Agregar Categoría</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="addCategoryForm">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="categoryName" class="form-label">Nombre de la categoría</label>
+                            <input type="text" class="form-control" id="categoryName" name="nombre" required>
+                            <div class="form-text">Ej: Tortas, Postres, Galletas, etc.</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-pink">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="editCategoryModal" tabindex="-1" aria-labelledby="editCategoryModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-pink text-white">
+                    <h5 class="modal-title" id="editCategoryModalLabel"><i class="fas fa-edit me-2"></i>Editar Categoría</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="editCategoryForm">
+                    <div class="modal-body">
+                        <input type="hidden" id="editCategoryId" name="idcategoria">
+                        <div class="mb-3">
+                            <label for="editCategoryName" class="form-label">Nombre de la categoría</label>
+                            <input type="text" class="form-control" id="editCategoryName" name="nombre" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-pink">Actualizar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer mt-5">
+        <div class="container py-4">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h5 class="text-pink"><i class="fas fa-birthday-cake me-2"></i>Capricho Dulce</h5>
+                    <p class="text-muted">Los mejores pasteles y postres para tus momentos especiales.</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h6 class="text-pink">Enlaces Rápidos</h6>
+                    <ul class="list-unstyled">
+                        <li><a asp-controller="Producto" asp-action="Index" class="text-decoration-none text-muted">Catálogo</a></li>
+                        <li><a asp-controller="Home" asp-action="Nosotros" class="text-decoration-none text-muted">Sobre Nosotros</a></li>
+                        <li><a asp-controller="Home" asp-action="Contacto" class="text-decoration-none text-muted">Contacto</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h6 class="text-pink">Síguenos</h6>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-pink fs-5"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-pink fs-5"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-pink fs-5"><i class="fab fa-tiktok"></i></a>
+                        <a href="#" class="text-pink fs-5"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                    <div class="mt-3">
+                        <small class="text-muted">📞 Teléfono: (01) 123-4567</small><br>
+                        <small class="text-muted">📧 Email: info@caprichodulce.com</small>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center">
+                <small class="text-muted">&copy; 2024 Capricho Dulce - Todos los derechos reservados</small>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        // API Base URL
+        const API_URL = 'https://localhost:7063/api/CategoriaApi';
+
+        // DOM Elements
+        const categoriesTable = document.getElementById('categoriesTable');
+        const tableBody = categoriesTable.querySelector('tbody');
+        const emptyState = document.getElementById('emptyState');
+        const alertContainer = document.getElementById('alertContainer');
+
+        // Modals
+        const addCategoryModal = new bootstrap.Modal(document.getElementById('addCategoryModal'));
+        const editCategoryModal = new bootstrap.Modal(document.getElementById('editCategoryModal'));
+
+        // Forms
+        const addCategoryForm = document.getElementById('addCategoryForm');
+        const editCategoryForm = document.getElementById('editCategoryForm');
+
+        // Show alert message
+        function showAlert(message, type = 'success') {
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            `;
+
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                const alert = bootstrap.Alert.getOrCreateInstance(alertContainer.querySelector('.alert'));
+                if (alert) alert.close();
+            }, 5000);
+        }
+
+        // Load categories from API
+        async function loadCategories() {
+            try {
+                const response = await fetch(API_URL);
+
+                if (!response.ok) {
+                    throw new Error(`Error ${response.status}: ${response.statusText}`);
+                }
+
+                const categories = await response.json();
+
+                // Clear table
+                tableBody.innerHTML = '';
+
+                if (categories.length === 0) {
+                    emptyState.style.display = 'block';
+                    categoriesTable.style.display = 'none';
+                    return;
+                }
+
+                emptyState.style.display = 'none';
+                categoriesTable.style.display = 'table';
+
+                // Populate table
+                categories.forEach(category => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${category.idcategoria}</td>
+                        <td>
+                            <span class="category-badge">
+                                <i class="fas fa-tag me-1"></i>${category.nombre}
+                            </span>
+                        </td>
+                        <td class="text-end action-buttons">
+                            <button class="btn btn-sm btn-outline-pink edit-btn" data-id="${category.idcategoria}">
+                                <i class="fas fa-edit me-1"></i>Editar
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger delete-btn" data-id="${category.idcategoria}">
+                                <i class="fas fa-trash me-1"></i>Eliminar
+                            </button>
+                        </td>
+                    `;
+
+                    tableBody.appendChild(row);
+                });
+
+                // Add event listeners to buttons
+                document.querySelectorAll('.edit-btn').forEach(btn => {
+                    btn.addEventListener('click', () => editCategory(btn.dataset.id));
+                });
+
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', () => deleteCategory(btn.dataset.id));
+                });
+
+            } catch (error) {
+                console.error('Error loading categories:', error);
+                showAlert('Error al cargar las categorías: ' + error.message, 'danger');
+            }
+        }
+
+        // Add new category
+        addCategoryForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(addCategoryForm);
+            const categoryData = {
+                nombre: formData.get('nombre')
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(categoryData)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || `Error ${response.status}`);
+                }
+
+                const result = await response.json();
+                addCategoryModal.hide();
+                addCategoryForm.reset();
+                showAlert(result.message || 'Categoría agregada correctamente');
+                loadCategories();
+
+            } catch (error) {
+                console.error('Error adding category:', error);
+                showAlert('Error al agregar la categoría: ' + error.message, 'danger');
+            }
+        });
+
+        // Edit category - load data into form
+        async function editCategory(id) {
+            try {
+                const response = await fetch(`${API_URL}/${id}`);
+                if (!response.ok) {
+                    throw new Error(`Error ${response.status}: ${response.statusText}`);
+                }
+
+                const category = await response.json();
+                document.getElementById('editCategoryId').value = category.idcategoria;
+                document.getElementById('editCategoryName').value = category.nombre;
+                editCategoryModal.show();
+
+            } catch (error) {
+                console.error('Error loading category for edit:', error);
+                showAlert('Error al cargar la categoría: ' + error.message, 'danger');
+            }
+        }
+
+        // Update category
+        editCategoryForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(editCategoryForm);
+            const categoryData = {
+                idcategoria: parseInt(formData.get('idcategoria')),
+                nombre: formData.get('nombre')
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/${categoryData.idcategoria}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(categoryData)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || `Error ${response.status}`);
+                }
+
+                const result = await response.json();
+                editCategoryModal.hide();
+                showAlert(result.message || 'Categoría actualizada correctamente');
+                loadCategories();
+
+            } catch (error) {
+                console.error('Error updating category:', error);
+                showAlert('Error al actualizar la categoría: ' + error.message, 'danger');
+            }
+        });
+
+        // Delete category
+        async function deleteCategory(id) {
+            const result = await Swal.fire({
+                title: '¿Estás seguro?',
+                text: "Esta acción no se puede deshacer",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ff69b4',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar'
+            });
+
+            if (!result.isConfirmed) return;
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || `Error ${response.status}`);
+                }
+
+                const result = await response.json();
+                showAlert(result.message || 'Categoría eliminada correctamente');
+                loadCategories();
+
+            } catch (error) {
+                console.error('Error deleting category:', error);
+                showAlert('Error al eliminar la categoría: ' + error.message, 'danger');
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCategories();
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                setTimeout(() => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    if (bsAlert) bsAlert.close();
+                }, 5000);
+            });
+        });
+    </script>
+</body>
+</html>

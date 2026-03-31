@@ -1,0 +1,65 @@
+﻿@{
+    ViewData["Title"] = "Verificar API";
+}
+
+<div class="container mt-5">
+    <h2>Verificación de Conexión API</h2>
+
+    <div class="card mt-4">
+        <div class="card-header">
+            <h4>Resultado de la Verificación</h4>
+        </div>
+        <div class="card-body">
+            <p><strong>URL de la API:</strong> https://localhost:7063/api/ProductoApi</p>
+
+            @if (ViewBag.Exception != null)
+            {
+                    <div class="alert alert-danger">
+                        <h5>Excepción:</h5>
+                        <p>@ViewBag.Exception</p>
+                    @if (ViewBag.InnerException != null)
+                    {
+                                <p><strong>Inner Exception:</strong> @ViewBag.InnerException</p>
+                    }
+                    </div>
+            }
+            else
+            {
+                    <p><strong>Status Code:</strong> @ViewBag.StatusCode</p>
+                    <p><strong>Success:</strong> @ViewBag.IsSuccess</p>
+
+                @if (ViewBag.IsSuccess == true)
+                {
+                            <p><strong>Productos encontrados:</strong> @ViewBag.ProductCount</p>
+                    @if (ViewBag.JsonError != null)
+                    {
+                                    <div class="alert alert-warning">
+                                        <h5>Error JSON:</h5>
+                                        <p>@ViewBag.JsonError</p>
+                                    </div>
+                    }
+
+                    @if (ViewBag.Response != null)
+                    {
+                                    <div class="mt-3">
+                                        <h5>Respuesta JSON:</h5>
+                                        <pre>@ViewBag.Response</pre>
+                                    </div>
+                    }
+                }
+                else
+                {
+                            <div class="alert alert-danger">
+                                <h5>Error de la API:</h5>
+                                <p>@ViewBag.ErrorContent</p>
+                            </div>
+                }
+            }
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a href="@Url.Action("Index", "Producto")" class="btn btn-primary">Volver a Productos</a>
+        <a href="@Url.Action("CheckApi")" class="btn btn-secondary">Reintentar</a>
+    </div>
+</div>

@@ -1,0 +1,75 @@
+﻿@model Proyecto_Pasteleria_MVC.Models.Producto
+@{
+    ViewData["Title"] = "Eliminar Producto";
+}
+
+<style>
+    /* Estilos de la marca */
+    .title {
+        font-family: 'Lobster', cursive;
+        color: #DC143C;
+        font-size: 2.5rem;
+    }
+
+    .card-custom {
+        border-left: 5px solid #DC143C;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        overflow: hidden;
+        background-color: #fff;
+    }
+
+    .btn-outline-red {
+        border-color: #DC143C;
+        color: #DC143C;
+        transition: all 0.3s ease;
+    }
+
+        .btn-outline-red:hover {
+            background-color: #DC143C;
+            color: white;
+        }
+
+    .btn-danger-custom {
+        background-color: #DC143C; /* Rojo de la marca */
+        border-color: #DC143C;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+        .btn-danger-custom:hover {
+            background-color: #8B0000; /* Rojo más oscuro */
+            border-color: #8B0000;
+            transform: translateY(-2px);
+        }
+</style>
+
+<div class="container py-5">
+    <h2 class="title">Eliminar Producto: @Model.nombre</h2>
+
+    <div class="alert alert-danger" role="alert">
+        <p>¿Estás seguro de que deseas eliminar este producto? Esta acción no se puede deshacer.</p>
+    </div>
+
+    <div class="card card-custom mb-4">
+        <div class="card-body">
+            <h5>@Model.nombre</h5>
+            <p class="text-muted">@Model.descripcion</p>
+            <p>Precio: S/. @Model.precio.ToString("N2")</p>
+            <p>Stock: @Model.stock unidades</p>
+            <p>Categoría: @(Model.categoria?.nombre ?? "Sin categoría")</p>
+            @if (!string.IsNullOrEmpty(Model.imagenUrl))
+            {
+                <img src="@Model.imagenUrl" alt="@Model.nombre" class="img-fluid rounded" style="width: 200px; height: 200px; object-fit: cover;" />
+            }
+        </div>
+    </div>
+
+    <form asp-action="Eliminar" asp-route-id="@Model.idproducto" method="post">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-danger-custom">Eliminar</button>
+        <a asp-action="Index" class="btn btn-outline-red">Cancelar</a>
+    </form>
+
+</div>

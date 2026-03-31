@@ -1,0 +1,172 @@
+﻿@model Proyecto_Pasteleria_MVC.Models.Carrito
+
+@{
+    ViewData["Title"] = "Carrito de Compras";
+    decimal total = Model.detalles?.Sum(d => d.subtotal) ?? 0;
+}
+
+<style>
+    /* Estilos de la marca */
+    .title {
+        font-family: 'Lobster', cursive;
+        color: #DC143C;
+        font-size: 2.5rem;
+    }
+
+    .btn-custom {
+        background: linear-gradient(135deg, #FFD700, #DC143C);
+        border: none;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+        .btn-custom:hover {
+            background: linear-gradient(135deg, #DC143C, #8B0000);
+            transform: translateY(-2px);
+        }
+
+    .btn-outline-red {
+        border-color: #DC143C;
+        color: #DC143C;
+    }
+
+        .btn-outline-red:hover {
+            background-color: #DC143C;
+            color: white;
+        }
+
+    .btn-danger-custom {
+        background-color: #DC143C; /* Rojo de la marca */
+        border-color: #DC143C;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+        .btn-danger-custom:hover {
+            background-color: #8B0000; /* Rojo más oscuro */
+            border-color: #8B0000;
+            transform: translateY(-2px);
+        }
+
+    .table-light-custom {
+        background-color: #f8f9fa;
+        color: #343a40;
+        font-weight: bold;
+    }
+</style>
+
+<div class="container py-5">
+    <h2 class="title text-center mb-4">🛒 Carrito de Compras</h2>
+
+    @if (!string.IsNullOrEmpty(TempData["Mensaje"] as string))
+    {
+        <div class="alert alert-success d-flex align-items-center" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <div>
+                @TempData["Mensaje"]
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(TempData["Error"] as string))
+    {
+        <div class="alert alert-danger d-flex align-items-center" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <div>
+                @TempData["Error"]
+            </div>
+        </div>
+    }
+
+    @if (Model.detalles == null || !Model.detalles.Any())
+    {
+        <div class="alert alert-info d-flex align-items-center mt-4">
+            <i class="fas fa-info-circle me-2"></i>
+            <div>
+                Tu carrito está vacío.
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <a href="@Url.Action("Index", "Producto")" class="btn btn-custom">
+                <i class="fas fa-store me-2"></i> Seguir comprando
+            </a>
+        </div>
+    }
+    else
+    {
+        <table class="table table-bordered mt-3 align-middle">
+            <thead class="table-light-custom text-center">
+                <tr>
+                    <th>Imagen</th>
+                    <th>Producto</th>
+                    <th>Precio</th>
+                    <th>Cantidad</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.detalles)
+                {
+                    <tr>
+                        <td class="text-center" style="width:120px;">
+                            @if (!string.IsNullOrEmpty(item.producto?.imagenUrl))
+                            {
+                                <img src="@item.producto.imagenUrl"
+                                     class="img-thumbnail"
+                                     style="max-width:100px;"
+                                     alt="@item.producto?.nombre" />
+                            }
+                            else
+                            {
+                                <i class="fas fa-birthday-cake fa-2x" style="color:#DC143C;"></i>
+                            }
+                        </td>
+
+                        <td>@item.producto?.nombre</td>
+
+                        <td class="text-center">
+                            S/. @(item.preciounitario > 0 ? item.preciounitario.ToString("N2") : "0.00")
+                        </td>
+
+                        <td class="text-center">
+                            <form asp-controller="Carrito" asp-action="ActualizarCantidad" method="post" class="d-flex justify-content-center">
+                                <input type="hidden" name="iddetalle" value="@item.iddetalle" />
+                                <input type="number"
+                                       name="cantidad"
+                                       value="@item.cantidad"
+                                       min="1"
+                                       max="@(item.producto?.stock ?? 99)"
+                                       class="form-control form-control-sm me-2"
+                                       style="width:80px;" />
+                                <button type="submit" class="btn btn-sm btn-outline-red">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </form>
+                        </td>
+
+                        <td class="text-center">
+                            S/. @(item.subtotal.ToString("N2"))
+                        </td>
+
+                        <td class="text-center">
+                            <form asp-controller="Carrito" asp-action="Eliminar" method="post">
+                                <input type="hidden" name="iddetalle" value="@item.iddetalle" />
+                                <button type="submit" class="btn btn-sm btn-danger-custom">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="d-flex justify-content-between align-items-center mt-3 p-4 bg-light rounded shadow-sm">
+            <h4 class="m-0">Total: <strong class="text-danger">S/. @total.ToString("N2")</strong></h4>
+            <a asp-controller="Pedido" asp-action="Finalizar" class="btn btn-custom">
+                <i class="fas fa-credit-card me-2"></i> Finalizar compra
+            </a>
+        </div>
+    }
+</div>

@@ -1,0 +1,126 @@
+﻿@model Proyecto_Pasteleria_MVC.Models.Producto
+@{
+    ViewData["Title"] = "Editar Producto";
+}
+
+<style>
+    /* Estilos de la marca */
+    .title {
+        font-family: 'Lobster', cursive;
+        color: #DC143C;
+        font-size: 2.5rem;
+    }
+
+    .btn-custom {
+        background: linear-gradient(135deg, #FFD700, #DC143C);
+        border: none;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+        .btn-custom:hover {
+            background: linear-gradient(135deg, #DC143C, #8B0000);
+            transform: translateY(-2px);
+        }
+
+    .btn-outline-red {
+        border-color: #DC143C;
+        color: #DC143C;
+    }
+
+        .btn-outline-red:hover {
+            background-color: #DC143C;
+            color: white;
+        }
+
+    .card-custom {
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        border: none;
+    }
+
+    /* Estilos para la vista previa de la imagen */
+    .image-preview-container {
+        height: 200px;
+        width: 200px;
+        border: 2px dashed #DC143C;
+        border-radius: 8px;
+        background-color: #f8f9fa;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        margin-top: 15px;
+    }
+
+    .image-preview {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+</style>
+
+<div class="container py-5">
+    <h2 class="title">Editar Producto: @Model.nombre</h2>
+
+    <div class="card card-custom p-4">
+        <div class="card-body">
+            <form asp-action="Editar" method="post">
+                <input type="hidden" asp-for="idproducto" />
+
+                <div class="mb-3">
+                    <label asp-for="nombre" class="form-label"></label>
+                    <input asp-for="nombre" class="form-control" />
+                    <span asp-validation-for="nombre" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="descripcion" class="form-label"></label>
+                    <textarea asp-for="descripcion" class="form-control"></textarea>
+                    <span asp-validation-for="descripcion" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="precio" class="form-label"></label>
+                    <input asp-for="precio" class="form-control" />
+                    <span asp-validation-for="precio" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="stock" class="form-label"></label>
+                    <input asp-for="stock" class="form-control" />
+                    <span asp-validation-for="stock" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="idcategoria" class="form-label">Categoría</label>
+                    <input asp-for="idcategoria" class="form-control" />
+                    <span asp-validation-for="idcategoria" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="imagenUrl" class="form-label">URL de Imagen</label>
+                    <input asp-for="imagenUrl" class="form-control" id="imagenUrl" />
+                    <span asp-validation-for="imagenUrl" class="text-danger"></span>
+                    <div class="image-preview-container">
+                        <img id="imagePreview" src="@Model.imagenUrl" alt="Vista previa de la imagen" class="image-preview" />
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-custom">Guardar Cambios</button>
+                <a asp-action="Index" class="btn btn-outline-red">Cancelar</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('imagenUrl').addEventListener('input', function(e) {
+            const imageUrl = e.target.value;
+            const previewImage = document.getElementById('imagePreview');
+            previewImage.src = imageUrl;
+        });
+    </script>
+}

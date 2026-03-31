@@ -1,0 +1,57 @@
+﻿@model Proyecto_Pasteleria_MVC.Models.Pedido
+
+@{
+    ViewData["Title"] = "Detalle del Pedido";
+}
+
+<div class="container py-5">
+    <h2>Detalle del Pedido #@Model.idpedido</h2>
+
+    <h4 class="mt-3">Productos</h4>
+    <table class="table table-bordered mt-2 text-center">
+        <thead class="table-light">
+            <tr>
+                <th>Imagen</th>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio Unitario</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var detalle in Model.detalles)
+            {
+                <tr>
+                    <td>
+                        @if (!string.IsNullOrEmpty(detalle.producto?.imagenUrl))
+                        {
+                            <img src="@detalle.producto?.imagenUrl" style="width:80px; height:auto;" />
+                        }
+                    </td>
+                    <td>@detalle.producto?.nombre</td>
+                    <td>@detalle.cantidad</td>
+                    <td>S/. @detalle.preciounitario.ToString("N2")</td>
+                    <td>S/. @detalle.subtotal.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h4>Total: <strong>S/. @Model.total.ToString("N2")</strong></h4>
+
+    <h5 class="mt-3">Datos de Envío:</h5>
+    <p>
+        Nombre: @Model.facturacion?.nombreCliente <br />
+        Dirección: @Model.facturacion?.direccion, @Model.facturacion?.distrito, @Model.facturacion?.ciudad <br />
+        Teléfono: @Model.facturacion?.telefono <br />
+        Email: @Model.facturacion?.email
+    </p>
+
+    <a asp-action="Historial" class="btn btn-pink mt-3">
+        <i class="fas fa-arrow-left"></i> Volver al Historial
+    </a>
+    <a asp-action="DescargarPDF" asp-route-idpedido="@Model.idpedido" class="btn btn-outline-pink mt-3 ms-2">
+        <i class="fas fa-file-pdf me-1"></i> Descargar PDF
+    </a>
+
+</div>

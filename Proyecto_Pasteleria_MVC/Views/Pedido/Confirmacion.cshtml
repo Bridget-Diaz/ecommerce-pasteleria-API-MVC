@@ -1,0 +1,124 @@
+﻿@model Proyecto_Pasteleria_MVC.Models.Pedido
+
+@{
+    ViewData["Title"] = "Compra Confirmada";
+}
+
+<style>
+    /* Estilos de la marca */
+    .title {
+        font-family: 'Lobster', cursive;
+        color: #DC143C;
+        font-size: 2.5rem;
+    }
+
+    .btn-custom {
+        background: linear-gradient(135deg, #FFD700, #DC143C);
+        border: none;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+        .btn-custom:hover {
+            background: linear-gradient(135deg, #DC143C, #8B0000);
+            transform: translateY(-2px);
+        }
+
+    .btn-outline-red {
+        border-color: #DC143C;
+        color: #DC143C;
+    }
+
+        .btn-outline-red:hover {
+            background-color: #DC143C;
+            color: white;
+        }
+
+    .table-light-custom {
+        background-color: #f8f9fa;
+        color: #343a40;
+        font-weight: bold;
+    }
+
+    .card-custom {
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        border: none;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="title" style="color: #28a745;"><i class="fas fa-check-circle"></i> ¡Compra realizada!</h2>
+        <p class="lead">Gracias por tu compra. Tu pedido ha sido confirmado y procesado correctamente.</p>
+    </div>
+
+    <div class="card card-custom p-4 mb-4">
+        <h4 class="mb-3">Resumen de tu pedido</h4>
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead class="table-light-custom text-center">
+                    <tr>
+                        <th>Imagen</th>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Precio Unitario</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var detalle in Model.detalles)
+                    {
+                        <tr class="text-center">
+                            <td>
+                                @if (!string.IsNullOrEmpty(detalle.producto?.imagenUrl))
+                                {
+                                    <img src="@detalle.producto?.imagenUrl" alt="@detalle.producto?.nombre" class="img-fluid rounded" style="width:80px; height:80px; object-fit: cover;" />
+                                }
+                            </td>
+                            <td>@detalle.producto?.nombre</td>
+                            <td>@detalle.cantidad</td>
+                            <td>S/. @detalle.preciounitario.ToString("N2")</td>
+                            <td>S/. @detalle.subtotal.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-end">
+            <h4>Total: <strong class="text-danger">S/. @Model.total.ToString("N2")</strong></h4>
+        </div>
+    </div>
+
+    <div class="card card-custom p-4 mb-4">
+        <h5 class="mb-3">Datos de envío:</h5>
+        <p class="mb-1">
+            <i class="fas fa-user-circle me-2"></i><strong>Nombre:</strong> @Model.facturacion?.nombreCliente
+        </p>
+        <p class="mb-1">
+            <i class="fas fa-map-marker-alt me-2"></i><strong>Dirección:</strong> @Model.facturacion?.direccion, @Model.facturacion?.distrito, @Model.facturacion?.ciudad
+        </p>
+        <p class="mb-1">
+            <i class="fas fa-phone me-2"></i><strong>Teléfono:</strong> @Model.facturacion?.telefono
+        </p>
+        <p class="mb-1">
+            <i class="fas fa-envelope me-2"></i><strong>Email:</strong> @Model.facturacion?.email
+        </p>
+        @if (!string.IsNullOrEmpty(Model.facturacion?.notas))
+        {
+            <p class="mb-0">
+                <i class="fas fa-clipboard-list me-2"></i><strong>Nota:</strong> @Model.facturacion?.notas
+            </p>
+        }
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4">
+        <a href="@Url.Action("Index", "Producto")" class="btn btn-outline-red">
+            <i class="fas fa-arrow-left me-2"></i> Volver al Catálogo
+        </a>
+        <a asp-action="DescargarPDF" asp-route-idpedido="@Model.idpedido" class="btn btn-custom">
+            <i class="fas fa-file-pdf me-2"></i> Descargar PDF
+        </a>
+    </div>
+</div>
